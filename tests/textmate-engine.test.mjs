@@ -153,7 +153,9 @@ test("modern mtd receiver declarations and pure functions have lexical scopes",(
 
 test("mtd and pure highlighting is whole-word and masked inside literals",()=>{
   const src='mtd mtd_helper _mtd pure pure2 pure_value PURE "#pure mtd" // mtd pure';
-  inScope(tokenAt(src,"mtd"),"keyword.entity");
+  // mtd is contextual: an identifier outside a callable header is not a keyword.
+  notKeyword(tokenAt(src,"mtd"));
+  inScope(tokenAt("mtd mtd_helper()", "mtd"),"keyword.entity");
   inScope(tokenAt(src,"pure"),"keyword.effect");
   for(const ident of ["mtd_helper","_mtd","pure2","pure_value","PURE"])
     notKeyword(tokenAt(src,ident));

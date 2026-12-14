@@ -36,7 +36,14 @@
         "language": "atto",
         "path": "./snippets/atto.code-snippets"
       }
-    ]
+    ],
+    "configurationDefaults": {
+      "[atto]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 2,
+        "editor.detectIndentation": false
+      }
+    }
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs"
