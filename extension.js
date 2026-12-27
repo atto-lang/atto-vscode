@@ -15,6 +15,12 @@ const { launchCompiler, terminateProcessTree } = require('./lib/compiler-process
 const { setTimeout: cliSetTimeout, clearTimeout: cliClearTimeout } = require('node:timers');
 const { parseCompilerOutputRecords } = require('./lib/compiler-output');
 const { matchesCompilerDiagnosticPath } = require('./lib/diagnostic-path');
+const {
+  ATTO_DAP_TYPE,
+  DEFAULT_DEBUGGER_COMMAND,
+  normalizeAttachConfig,
+  buildDebugAdapterCommand
+} = require('./lib/debug-adapter');
 
 let keywordDecoration;
 let runtimeGlobalDecoration;
@@ -337,6 +343,33 @@ function activate(context) {
       await runCompilerCheck(editor.document, true);
     })
   );
+
+  if (vscode.debug && typeof vscode.debug.registerDebugAdapterDescriptorFactory === 'function') {
+    context.subscriptions.push(
+      vscode.debug.registerDebugAdapterDescriptorFactory(ATTO_DAP_TYPE, {
+        createDebugAdapterDescriptor(session) {
+          if (vscode.workspace.isTrusted !== true) {
+            throw new Error('Trust this workspace before launching the AttoLang semantic debugger.');
+          }
+          const defaultCommand = vscode.workspace
+            .getConfiguration('atto.debugger')
+            .get('command', DEFAULT_DEBUGGER_COMMAND);
+          const spec = buildDebugAdapterCommand(session.configuration, defaultCommand);
+          return new vscode.DebugAdapterExecutable(spec.command, spec.args);
+        }
+      })
+    );
+  }
+
+  if (vscode.debug && typeof vscode.debug.registerDebugConfigurationProvider === 'function') {
+    context.subscriptions.push(
+      vscode.debug.registerDebugConfigurationProvider(ATTO_DAP_TYPE, {
+        resolveDebugConfiguration(_folder, config) {
+          return normalizeAttachConfig(config);
+        }
+      })
+    );
+  }
 
   for (const document of vscode.workspace.textDocuments) refreshDocument(document);
   for (const editor of vscode.window.visibleTextEditors) refreshDocument(editor.document);
