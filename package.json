@@ -43,7 +43,78 @@
         "editor.tabSize": 2,
         "editor.detectIndentation": false
       }
-    }
+    },
+    "configuration": {
+      "title": "AttoLang",
+      "properties": {
+        "atto.debugger.command": {
+          "type": "string",
+          "default": "atto-debug",
+          "description": "Path or executable name of the AttoLang semantic debugger CLI (invoked with the `dap` subcommand)."
+        },
+        "atto.debugger.readOnly": {
+          "type": "boolean",
+          "default": true,
+          "description": "Attach to AttoLang runtimes in read-only inspection mode by default."
+        }
+      }
+    },
+    "debuggers": [
+      {
+        "type": "atto",
+        "label": "AttoLang Semantic Debugger",
+        "languages": [
+          "atto"
+        ],
+        "configurationAttributes": {
+          "attach": {
+            "required": [],
+            "properties": {
+              "debuggerCommand": {
+                "type": "string",
+                "default": "atto-debug",
+                "description": "Override the `atto-debug` executable used to launch the semantic DAP adapter."
+              },
+              "tenantVmId": {
+                "type": "string",
+                "description": "Target TenantVM identifier for scoped authorization checks."
+              },
+              "sidecarPath": {
+                "type": "string",
+                "description": "Optional path to an atto.debug.metadata.v1 sidecar JSON file."
+              },
+              "readOnly": {
+                "type": "boolean",
+                "default": true,
+                "description": "Attach in read-only mode (default true; mutations are rejected unless explicitly authorized)."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "atto",
+            "request": "attach",
+            "name": "Attach to AttoLang Runtime (Read-Only)",
+            "readOnly": true
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "AttoLang: Attach Semantic Debugger (Read-Only)",
+            "description": "Attach the AttoLang semantic DAP adapter to a TenantVM in read-only mode",
+            "body": {
+              "type": "atto",
+              "request": "attach",
+              "name": "${1:Attach to AttoLang Runtime}",
+              "tenantVmId": "${2:tenant-default}",
+              "sidecarPath": "${3:\\${workspaceFolder\\}/target/debug.atto.metadata.json}",
+              "readOnly": true
+            }
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs"
