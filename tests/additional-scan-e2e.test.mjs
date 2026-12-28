@@ -1,3 +1,5 @@
+// Authority: no dedicated scan contract in the three reference repos; end-to-end check of
+// the extension's own lib/scan.js against committed fixtures. See CONFORMANCE-BRIEF.md.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";

@@ -1,3 +1,6 @@
+// Authority: no dedicated compiler-lib contract in atto-spec/atto-platform-conformance/
+// atto-common-source (atto-spec/conformance/compiler-stage-matrix-v1.md is advisory and
+// covers compiler repos, not this extension); pins the extension's own lib/ contract.
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
