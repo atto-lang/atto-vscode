@@ -1,3 +1,7 @@
+// Authority: no dedicated DAP/debug contract exists in atto-spec, atto-platform-conformance
+// or atto-common-source (nearest: atto-spec/conformance/runtime-suspension-reasons-v1.json);
+// this test pins the extension's own lib/debug-adapter.js contract against package.json.
+// Semantic DAP wiring is PROPOSAL-stage until an anchor lands in the reference repos.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
