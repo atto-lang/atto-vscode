@@ -1,0 +1,7 @@
+{
+  "name": "atto-vscode-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --test-timeout=180000 editor.e2e.mjs" },
+  "devDependencies": { "@vscode/test-electron": "4.0.0" }
+}
