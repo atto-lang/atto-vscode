@@ -4,12 +4,30 @@
   "description": "AttoLang syntax highlighting and lexical fallback",
   "version": "0.1.0",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/atto-lang/atto-vscode.git"
+  },
   "engines": {
     "vscode": "^1.90.0"
   },
   "categories": [
     "Programming Languages"
   ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:atto",
+    "onDebugResolve:atto"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Syntax highlighting and snippets work in Restricted Mode. Starting the AttoLang debugger requires Workspace Trust.",
+      "restrictedConfigurations": [
+        "atto.debugger.command"
+      ]
+    }
+  },
   "contributes": {
     "languages": [
       {
@@ -117,10 +135,14 @@
     ]
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:extension-host": "node test/extension-host/run.cjs",
+    "pack:vsix": "vsce package --no-dependencies --out dist/Atto.vsix"
   },
   "devDependencies": {
     "vscode-textmate": "9.3.2",
-    "vscode-oniguruma": "2.0.1"
+    "vscode-oniguruma": "2.0.1",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "3.6.0"
   }
 }

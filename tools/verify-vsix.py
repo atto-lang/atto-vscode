@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify contents of an installable Oreslang VS Code extension VSIX."""
+"""Verify contents of an installable AttoLang VS Code extension VSIX."""
 from __future__ import annotations
 
 import json
@@ -8,11 +8,11 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAMMAR = ROOT / "syntaxes" / "oreslang.tmLanguage.json"
+GRAMMAR = ROOT / "syntaxes" / "atto.tmLanguage.json"
 RUNTIME_FILES = {
     "extension/package.json",
     "extension/extension.js",
-    "extension/syntaxes/oreslang.tmLanguage.json",
+    "extension/syntaxes/atto.tmLanguage.json",
     "extension/language-configuration.json",
 }
 EXCLUDED_PREFIXES = (
@@ -20,6 +20,7 @@ EXCLUDED_PREFIXES = (
     "extension/.github/",
     "extension/dist/",
     "extension/test/",
+    "extension/tests/",
     "extension/tools/",
     "extension/node_modules/",
     "extension/.vscode-test/",
@@ -42,8 +43,8 @@ def verify_vsix(package: Path, grammar: Path = GRAMMAR) -> None:
                "\\" in member.filename or unix_type == 0o120000 or \
                any(member.filename.startswith(x) for x in EXCLUDED_PREFIXES):
                 raise ValueError("Unsafe or unintended VSIX file: " + member.filename)
-        if archive.read("extension/syntaxes/oreslang.tmLanguage.json") != grammar.read_bytes():
-            raise ValueError("VSIX grammar is not byte-identical to canonical Oreslang grammar")
+        if archive.read("extension/syntaxes/atto.tmLanguage.json") != grammar.read_bytes():
+            raise ValueError("VSIX grammar is not byte-identical to canonical AttoLang grammar")
         manifest = json.loads(archive.read("extension/package.json"))
         if manifest.get("main") != "./extension.js":
             raise ValueError("VSIX package manifest does not target the extension runtime")
@@ -55,15 +56,15 @@ def verify_vsix(package: Path, grammar: Path = GRAMMAR) -> None:
         if (not isinstance(languages, list) or len(languages) != 1 or
             not isinstance(grammars, list) or len(grammars) != 1 or
             not isinstance(languages[0], dict) or not isinstance(grammars[0], dict)):
-            raise ValueError("VSIX must register exactly one Oreslang language and grammar")
+            raise ValueError("VSIX must register exactly one AttoLang language and grammar")
         language, grammar_entry = languages[0], grammars[0]
-        if (language.get("id") != "oreslang" or
+        if (language.get("id") != "atto" or
             not isinstance(language.get("extensions"), list) or
-            language["extensions"] != [".ores", ".atto"] or
-            grammar_entry.get("language") != "oreslang" or
-            grammar_entry.get("scopeName") != "source.oreslang" or
-            grammar_entry.get("path") != "./syntaxes/oreslang.tmLanguage.json"):
-            raise ValueError("VSIX does not register the expected .ores/.atto / source.oreslang grammar path")
+            language["extensions"] != [".atto"] or
+            grammar_entry.get("language") != "atto" or
+            grammar_entry.get("scopeName") != "source.atto" or
+            grammar_entry.get("path") != "./syntaxes/atto.tmLanguage.json"):
+            raise ValueError("VSIX does not register the expected .atto / source.atto grammar path")
 
 
 if __name__ == "__main__":
