@@ -33,11 +33,11 @@ async function runRestricted(executable,root,suite,sandbox) {
 }
 async function main() {
   const root=path.resolve(__dirname,'../..');
-  const fixture=path.join(root,'test','fixtures','editor-compat.ores');
+  const fixture=path.join(__dirname,'workspace','hello.atto');
   if(!fs.statSync(fixture).isFile())throw new Error('Missing exact host fixture');
   const suite=path.join(__dirname,'suite.cjs');
-  const mode=process.env.ORESLANG_TEST_MODE==='untrusted'?'untrusted':'trusted';
-  const sandbox=fs.mkdtempSync(path.join(os.tmpdir(),'oreslang-vscode-trust-'));
+  const mode=process.env.ATTO_TEST_MODE==='untrusted'?'untrusted':'trusted';
+  const sandbox=fs.mkdtempSync(path.join(os.tmpdir(),'atto-vscode-trust-'));
   try {
     if(mode==='untrusted'){
       const executable=await downloadAndUnzipVSCode({

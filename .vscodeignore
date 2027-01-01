@@ -15,3 +15,6 @@ package-lock.json
 .gitignore
 .oreslang/**
 tools/**
+tests/**
+AGENTS.md
+license.md

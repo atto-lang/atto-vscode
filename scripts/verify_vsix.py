@@ -1,4 +1,4 @@
-"""Fail-closed verification of source-local Oreslang VSIX contents."""
+"""Fail-closed verification of source-local AttoLang VSIX contents."""
 import hashlib
 import json
 import pathlib
@@ -16,6 +16,9 @@ FILES = {
     "extension/lib/compiler-output.js",
     "extension/lib/diagnostic-path.js",
     "extension/lib/compiler-process.js",
+    "extension/lib/debug-adapter.js",
+    "extension/snippets/atto.code-snippets",
+    "extension/syntaxes/atto.tmLanguage.json",
     "extension/syntaxes/oreslang.tmLanguage.json",
 }
 METADATA = {"[Content_Types].xml", "extension.vsixmanifest"}
@@ -40,12 +43,12 @@ def check(filename):
         if capabilities.get("supported")!="limited":
             raise ValueError("Restricted Mode declaration missing from release")
         grammars=manifest.get("contributes",{}).get("grammars",[])
-        if not any(g.get("scopeName")=="source.oreslang" and
-            g.get("path")=="./syntaxes/oreslang.tmLanguage.json" for g in grammars):
+        if not any(g.get("scopeName")=="source.atto" and
+            g.get("path")=="./syntaxes/atto.tmLanguage.json" for g in grammars):
             raise ValueError("compiler-current TextMate grammar not registered")
         if b"compiler-process" not in z.read("extension/extension.js"):
             raise ValueError("installed CLI lifecycle hardening missing")
-        if b"source.oreslang" not in z.read("extension/syntaxes/oreslang.tmLanguage.json"):
+        if b"source.atto" not in z.read("extension/syntaxes/atto.tmLanguage.json"):
             raise ValueError("installed grammar missing")
     return hashlib.sha256(archive.read_bytes()).hexdigest()
 
