@@ -14,9 +14,9 @@ Strings, line/block comments, templates and Symbols mask keyword-like text. The 
 
 ## Validation and installation
 
-Run `npm install` and `npm test` to exercise the **real** `vscode-textmate` and WASM Oniguruma grammar engine. It is also possible to load the extension as an unpacked development extension in VS Code. Actual VS Code extension-host activation tests, parser-aware semantic tokens, interpolation analysis and compiler-backed execution remain separate milestones.
+Run `npm install` and `npm test` to exercise the **real** `vscode-textmate` and WASM Oniguruma grammar engine. It is also possible to load the extension as an unpacked development extension in VS Code. `npm run test:extension-host` starts a real VS Code window and checks activation, the debugger and Workspace Trust. Parser-aware semantic tokens, interpolation analysis and compiler-backed execution remain separate milestones.
 
-This package is private and unpublished; it has no background hooks, telemetry, network access or runtime compiler invocation.
+This package is private and unpublished; it has no background hooks, telemetry, network access or runtime compiler invocation. It starts `atto-debug` only when you start a debug session in a trusted workspace.
 
 ## Repository ownership and contribution routing
 

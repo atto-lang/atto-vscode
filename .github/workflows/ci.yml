@@ -138,7 +138,7 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Run real untrusted-workspace Restricted Mode smoke
         env:
-          ORESLANG_TEST_MODE: untrusted
+          ATTO_TEST_MODE: untrusted
         run: xvfb-run -a npm run test:extension-host
 
   release-vsix:
@@ -165,8 +165,8 @@ jobs:
         run: |
           mkdir -p dist
           npm run pack:vsix
-          ./node_modules/.bin/vsce package --no-dependencies --out dist/Oreslang.second.vsix
-          python3 scripts/normalize_vsix.py dist/Oreslang.vsix dist/Oreslang.second.vsix
-          python3 scripts/verify_vsix.py dist/Oreslang.vsix dist/Oreslang.second.vsix
-          sha256sum dist/Oreslang.vsix
+          ./node_modules/.bin/vsce package --no-dependencies --out dist/Atto.second.vsix
+          python3 scripts/normalize_vsix.py dist/Atto.vsix dist/Atto.second.vsix
+          python3 scripts/verify_vsix.py dist/Atto.vsix dist/Atto.second.vsix
+          sha256sum dist/Atto.vsix
 

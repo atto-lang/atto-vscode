@@ -18,21 +18,21 @@ class VerifyVsixTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.package = Path(self.tmp.name) / "test.vsix"
         self.grammar = Path(self.tmp.name) / "grammar.json"
-        self.grammar.write_text('{"scopeName":"source.oreslang","fileTypes":["ores"]}')
+        self.grammar.write_text('{"scopeName":"source.atto","fileTypes":["atto"]}')
         self.members = {
             "extension/package.json": json.dumps({
                 "main": "./extension.js",
                 "contributes": {
-                    "languages": [{"id": "oreslang", "extensions": [".ores", ".atto"]}],
+                    "languages": [{"id": "atto", "extensions": [".atto"]}],
                     "grammars": [{
-                        "language": "oreslang",
-                        "scopeName": "source.oreslang",
-                        "path": "./syntaxes/oreslang.tmLanguage.json"
+                        "language": "atto",
+                        "scopeName": "source.atto",
+                        "path": "./syntaxes/atto.tmLanguage.json"
                     }]
                 }
             }).encode(),
             "extension/extension.js": b"module.exports = {}",
-            "extension/syntaxes/oreslang.tmLanguage.json": self.grammar.read_bytes(),
+            "extension/syntaxes/atto.tmLanguage.json": self.grammar.read_bytes(),
             "extension/language-configuration.json": b"{}",
         }
 
@@ -47,13 +47,13 @@ class VerifyVsixTests(unittest.TestCase):
 
     def test_rejects_modified_grammar(self):
         entries = dict(self.members)
-        entries["extension/syntaxes/oreslang.tmLanguage.json"] = b"altered"
+        entries["extension/syntaxes/atto.tmLanguage.json"] = b"altered"
         self.write_zip(entries)
         with self.assertRaisesRegex(ValueError, "not byte-identical"):
             VERIFIER.verify_vsix(self.package, self.grammar)
 
     def test_rejects_unsafe_entries(self):
-        for unsafe in ("extension/dist/generated.zip", "extension/test/test.js", "extension/.vscode-test/binary", "extension/../evil.js"):
+        for unsafe in ("extension/dist/generated.zip", "extension/tests/test.mjs", "extension/test/test.js", "extension/.vscode-test/binary", "extension/../evil.js"):
             with self.subTest(unsafe=unsafe):
                 entries = dict(self.members)
                 entries[unsafe] = b"unsafe"
@@ -67,11 +67,11 @@ class VerifyVsixTests(unittest.TestCase):
         mutations = {
             "wrong language ID": lambda x: x["contributes"]["languages"][0].update(id="other"),
             "wrong extension": lambda x: x["contributes"]["languages"][0].update(extensions=[".txt"]),
-            "extra extension": lambda x: x["contributes"]["languages"][0].update(extensions=[".ores", ".atto", ".txt"]),
-            "missing AttoLang extension": lambda x: x["contributes"]["languages"][0].update(extensions=[".ores"]),
-            "missing legacy extension": lambda x: x["contributes"]["languages"][0].update(extensions=[".atto"]),
-            "swapped extension order": lambda x: x["contributes"]["languages"][0].update(extensions=[".atto", ".ores"]),
-            "duplicate extension": lambda x: x["contributes"]["languages"][0].update(extensions=[".ores", ".atto", ".atto"]),
+            "extra extension": lambda x: x["contributes"]["languages"][0].update(extensions=[".atto", ".txt"]),
+            "legacy extension only": lambda x: x["contributes"]["languages"][0].update(extensions=[".ores"]),
+            "no extension": lambda x: x["contributes"]["languages"][0].update(extensions=[]),
+            "added legacy extension": lambda x: x["contributes"]["languages"][0].update(extensions=[".atto", ".ores"]),
+            "duplicate extension": lambda x: x["contributes"]["languages"][0].update(extensions=[".atto", ".atto"]),
             "wrong grammar language": lambda x: x["contributes"]["grammars"][0].update(language="other"),
             "wrong scope": lambda x: x["contributes"]["grammars"][0].update(scopeName="source.other"),
             "wrong grammar path": lambda x: x["contributes"]["grammars"][0].update(path="./syntaxes/other.json"),
