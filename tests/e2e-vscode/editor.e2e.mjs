@@ -10,7 +10,6 @@ import { runTests } from '@vscode/test-electron';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-const NOT_STARTED = { todo: 'known bug: package.json names no main file, so extension.js never runs' };
 const CHECKS = {
   'the extension loads': {},
   'a .atto file opens as Atto': {},
@@ -21,9 +20,9 @@ const CHECKS = {
   'the block comment command wraps the selection': {},
   'every snippet expands to its own text': {},
   'the debugger settings have safe defaults': {},
-  'opening an Atto file starts the extension': NOT_STARTED,
+  'opening an Atto file starts the extension': {},
   'an unclosed brace is reported in an Atto file': { todo: 'known bug: extension.js looks for the language oreslang, not atto' },
-  'starting an Atto debug session runs the configured debugger with dap': NOT_STARTED
+  'starting an Atto debug session runs the configured debugger with dap': {}
 };
 
 // These tests open a VS Code window, so they run only on Linux, where xvfb-run gives them
@@ -45,6 +44,11 @@ before(async () => {
   const fakeDebugger = path.join(sandbox, 'atto-debug');
   writeFileSync(fakeDebugger, '#!/bin/sh\necho "$@" > "' + debuggerLog + '"\n');
   chmodSync(fakeDebugger, 0o755);
+
+  // The earlier checks leave untitled documents with changes. Before a debug session VS Code would try to save
+  // them, and with nobody to answer the Save dialog it cancels the session.
+  mkdirSync(path.join(sandbox, 'user', 'User'), { recursive: true });
+  writeFileSync(path.join(sandbox, 'user', 'User', 'settings.json'), JSON.stringify({ 'debug.saveBeforeStart': 'none' }));
 
   const reportFile = path.join(sandbox, 'report.json');
   // A VS Code terminal sets these, and they would make the new window behave as part of the old one.
