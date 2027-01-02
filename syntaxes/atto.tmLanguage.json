@@ -147,6 +147,10 @@
     "keywords": {
       "patterns": [
         {
+          "name": "storage.modifier.parameter.atto",
+          "match": "(?<![\\p{L}\\p{N}_#.])rebind(?=\\s+[\\p{L}_])"
+        },
+        {
           "name": "keyword.entity.atto",
           "match": "(?<![\\p{L}\\p{N}_.])mtd(?=[ \\t]+(?:[\\p{L}_][\\p{L}\\p{N}_]*[ \\t]*(?:\\(|<[^<>\\r\\n]+>[ \\t]*\\()|\\[Symbol\\.[\\p{L}_][\\p{L}\\p{N}_]*\\][ \\t]*\\(|\\([^()\\r\\n]*\\)[ \\t]+[\\p{L}_][\\p{L}\\p{N}_]*[ \\t]*(?:\\(|<[^<>\\r\\n]+>[ \\t]*\\()))"
         },
@@ -230,6 +234,10 @@
     },
     "operators": {
       "patterns": [
+        {
+          "name": "keyword.operator.ownership.atto",
+          "match": "(?<![\\p{L}\\p{N}_#.])(?:borrow|take|share|copy)!(?!=)"
+        },
         {
           "name": "keyword.operator.pipeline.atto",
           "match": "\\|>"
