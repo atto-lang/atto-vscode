@@ -1,4 +1,25 @@
 {
+  "Atto mut parameter": {
+    "prefix": "atto-mut",
+    "description": "Write through the parameter",
+    "body": [
+      "mut ${1:Item} ${2:value}"
+    ]
+  },
+  "Atto rebind parameter": {
+    "prefix": "atto-rebind",
+    "description": "Replace the local binding",
+    "body": [
+      "rebind ${1:Item} ${2:value}"
+    ]
+  },
+  "Atto rebind mut parameter": {
+    "prefix": "atto-rebind-mut",
+    "description": "Write through the parameter and replace its binding",
+    "body": [
+      "rebind mut ${1:Item} ${2:value}"
+    ]
+  },
   "Atto function (preview)": {
     "prefix": "atto-fnc",
     "description": "End-delimited Atto function scaffold (preview; compiler support varies)",
