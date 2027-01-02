@@ -157,6 +157,9 @@ test("words, signs and numbers the compiler added are scoped",()=>{
     ["let a = 1_000;","1_000","constant.numeric.decimal"],
     ["let a = 1.5e-3;","1.5e-3","constant.numeric.decimal"],
     ["let a = 2i;","2i","constant.numeric.decimal"],
+    ["sleep(60ms);","60","constant.numeric.decimal"],
+    ["sleep(60ms);","ms","keyword.other.unit"],
+    ["sleep(2min);","min","keyword.other.unit"],
     ["let a = 0xFF_00;","0xFF_00","constant.numeric.hex"],
     ["let a = 0o17;","0o17","constant.numeric.octal"],
     ["let a = 0b1010;","0b1010","constant.numeric.binary"]
