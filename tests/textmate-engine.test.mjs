@@ -138,9 +138,92 @@ test("TARGET keywords and LLVM-only words are not silently reserved",()=>{
     notKeyword(tokenAt(src,word));
 });
 
-test("callable stop is lexically a keyword until parser-aware tokens exist",()=>{
-  const src="worker.stop();";
-  inScope(tokenAt(src,"stop"),"keyword.concurrency");
+test("only stop! is reserved; bare stop is an ordinary name",()=>{
+  for(const src of ["worker.stop();","let stop = 1;","stop != b;","stop !eq b;"])
+    notKeyword(tokenAt(src,"stop"));
+  inScope(tokenAt("stop! worker;","stop!"),"keyword.concurrency");
+});
+
+test("words, signs and numbers the compiler added are scoped",()=>{
+  for(const [src,needle,scope] of [
+    ["susp fnc f() {}","susp","keyword.effect"],
+    ["pub \u29D6 fnc f() {}","\u29D6","keyword.effect"],
+    ["pub \u2202 fnc f() {}","\u2202","keyword.effect"],
+    ["ifnot ready then","ifnot","keyword.control"],
+    ["unless ready then","unless","keyword.control"],
+    ["export class A","export","keyword.declaration"],
+    ["a !eq b","!eq","keyword.operator"],
+    ["let a = \u00ACb;","\u00AC","keyword.operator"],
+    ["let a = 1_000;","1_000","constant.numeric.decimal"],
+    ["let a = 1.5e-3;","1.5e-3","constant.numeric.decimal"],
+    ["let a = 2i;","2i","constant.numeric.decimal"],
+    ["sleep(60ms);","60","constant.numeric.decimal"],
+    ["sleep(60ms);","ms","keyword.other.unit"],
+    ["sleep(2min);","min","keyword.other.unit"],
+    ["let a = 0xFF_00;","0xFF_00","constant.numeric.hex"],
+    ["let a = 0o17;","0o17","constant.numeric.octal"],
+    ["let a = 0b1010;","0b1010","constant.numeric.binary"]
+  ])inScope(tokenAt(src,needle),scope);
+  for(const src of ["susp_end","unless2","a !eqx b","a1","x_2"])
+    assert.ok(tokensFor(src).every(t=>t.scopes.length===1),src);
+});
+
+test("a name after a dot is a member, not a keyword; a range end is not a member",()=>{
+  for(const [src,needle] of [["Map.new();","new"],["Map.of();","of"],["self.end();","end"],["use namespace std.actor;","actor"]])
+    notKeyword(tokenAt(src,needle));
+  inScope(tokenAt("self.end();","self"),"variable.language");
+  inScope(tokenAt("1..new","new"),"keyword.operator");
+  inScope(tokenAt("end.\nfnc f()","fnc"),"keyword.entity");
+});
+
+const T=String.fromCharCode(96);
+// Each literal must be a string from its first to its last character, and the code after it must not be.
+const literals={
+  "raw string with its own quote":['|"say "hi" there"|'],
+  "raw string with a backslash before the end":['|"C:\\dir\\"|'],
+  "raw string with an odd quote":['|"5" wide"|'],
+  "raw string ending in a quote":['|"a""|'],
+  "raw string with two pipes":["||'one '| two'||"],
+  "raw string over several lines":['|"one "1\n let x = "2\n"|'],
+  "pipe template with an apostrophe":["@|don't stop|"],
+  "pipe template with slashes":["@|http://x|"],
+  "pipe template with escapes":["@|x \\| y \\$ \\\\ z|"],
+  "tagged template with quotes and pipes":['@@SQL|select "x | y SQL|'],
+  "tagged template with an escaped end":["@@SQL|a SQL\\| b SQL|"],
+  "escaped hole":[T+'x \\${ " '+T]
+};
+for(const [name,[literal]] of Object.entries(literals))test("string literal: "+name,()=>{
+  const src="let a = "+literal+";\nlet after = 1;";
+  const from=src.indexOf(literal),to=from+literal.length;
+  for(const t of tokensFor(src).filter(t=>t.text.trim())){
+    const string=t.scopes.some(s=>s.startsWith("string."));
+    assert.equal(string,t.start>=from&&t.end<=to,name+": "+JSON.stringify(t));
+  }
+  inScope(tokenAt(src,"let",to),"keyword.binding");
+});
+
+test("holes hold code, including nested templates, quotes, braces and comments",()=>{
+  for(const [open,hole,close] of [
+    [T,"await f("+T+"y"+T+")",T],[T,'await f("'+T+'")',T],[T,"await f({ a: 1 })",T],
+    [T,"await f() /* } "+T+" */",T],[T,T+"${ await x }"+T,T],
+    ["@|",'await f("|", @|y|)',"|"],["@@T|",'await f("T|")',"T|"]
+  ]){
+    const src="let a = "+open+"x ${ "+hole+" } z"+close+";\nlet after = 1;";
+    const token=tokenAt(src,"await");
+    inScope(token,"keyword.concurrency");inScope(token,"meta.template.expression");
+    inScope(tokenAt(src," z"),"string.quoted.template");
+    const after=tokenAt(src,"let",5);
+    assert.deepEqual(after.scopes,["source.atto","keyword.binding.atto"],src);
+  }
+});
+
+test("a raw string starts only where the compiler allows one",()=>{
+  for(const before of ["=",":=","return","(",","])for(const gap of [" ","\n  "," // note\n  "," /* c */ "]){
+    const src="x "+before+gap+'|"say "hi" x"|;';
+    assert.ok(tokensFor(src).some(t=>t.scopes.includes("string.quoted.raw.atto")),JSON.stringify(src));
+  }
+  for(const src of ['x = y |"a"|"b";','x == |"a"|"b";','a |> f("b");','x = (e | f);'])
+    assert.ok(!tokensFor(src).some(t=>t.scopes.includes("string.quoted.raw.atto")),src);
 });
 
 test("modern mtd receiver declarations and pure functions have lexical scopes",()=>{

@@ -22,8 +22,8 @@ test("preview snippets have unique prefixes and editable insertion points",()=>{
   }
   assert.ok(prefixes.size>=6);
 });
-test("function and actor templates use end delimiters; Symbol is hash-prefixed",()=>{
-  assert.match(snippets["Atto function (preview)"].body.join("\n"),/\nend$/);
+test("function uses braces, actor uses as/end; Symbol is hash-prefixed",()=>{
+  assert.match(snippets["Atto function (preview)"].body.join("\n"),/ \{\n[^]*\n\}$/);
   assert.match(snippets["Atto actor (preview)"].body.join("\n"),/\nend$/);
   assert.match(snippets["Atto Symbol"].body,/^#/);
   assert.ok(!snippets["Atto functional pipeline"].body.includes(" pipe "));
