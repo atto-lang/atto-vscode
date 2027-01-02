@@ -1,4 +1,14 @@
 {
+  "Atto named call": {
+    "prefix": "atto-named",
+    "description": "Call with explicit named arguments",
+    "body": ["${1:connect} ${2:host}: ${3:\"api.com\"} ${4:port}: ${5:443}$0"]
+  },
+  "Atto shorthand call": {
+    "prefix": "atto-pun",
+    "description": "Pass locals with the same names as the parameters",
+    "body": ["${1:connect} :${2:host} :${3:port}$0"]
+  },
   "Atto function (preview)": {
     "prefix": "atto-fnc",
     "description": "End-delimited Atto function scaffold (preview; compiler support varies)",
