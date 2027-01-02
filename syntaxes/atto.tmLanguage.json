@@ -184,6 +184,10 @@
           "match": "(?<![\\p{L}\\p{N}_])(?:finally|recover|catch|defer|panic|raise|throw|trap|try)(?![\\p{L}\\p{N}_])"
         },
         {
+          "name": "keyword.other.actor.atto",
+          "match": "(?<![.\\p{L}\\p{N}_])(?:init|config|inherit)(?=\\s*\\{)"
+        },
+        {
           "name": "keyword.concurrency.atto",
           "match": "(?<![\\p{L}\\p{N}_])(?:writech|readch|await|spawn|stop|cb|nb|rt)(?![\\p{L}\\p{N}_])"
         },

@@ -62,5 +62,34 @@
       "  ${0:return 0;}",
       "}"
     ]
+  },
+  "Atto initialized child": {
+    "prefix": "atto-spawn-init",
+    "description": "Spawn with a one-time typed startup snapshot",
+    "body": [
+      "val ${1:child} = spawn ${2:Worker}() with {",
+      "  init { ${3:seed} = ${4:40}; }",
+      "};",
+      "${0}"
+    ]
+  },
+  "Atto configured child": {
+    "prefix": "atto-spawn-config",
+    "description": "Copy selected parent config and supply explicit values (preview)",
+    "body": [
+      "val ${1:child} = spawn ${2:Worker}() with {",
+      "  inherit { ${3:label}; }",
+      "  config { ${4:trace} = ${5:true}; }",
+      "};",
+      "${0}"
+    ]
+  },
+  "Atto config declaration": {
+    "prefix": "atto-config",
+    "description": "Declare required read-only actor configuration (preview)",
+    "body": [
+      "config { ${1:int} ${2:step}; }",
+      "${0}"
+    ]
   }
 }

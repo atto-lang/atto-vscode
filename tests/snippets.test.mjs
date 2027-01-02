@@ -28,3 +28,10 @@ test("function and actor templates use end delimiters; Symbol is hash-prefixed",
   assert.match(snippets["Atto Symbol"].body,/^#/);
   assert.ok(!snippets["Atto functional pipeline"].body.includes(" pipe "));
 });
+test("actor snippets separate one-time inputs from opt-in config",()=>{
+  const init=snippets["Atto initialized child"].body.join("\n");
+  const config=snippets["Atto configured child"].body.join("\n");
+  assert.match(init,/with \{\s+init \{/);
+  assert.match(config,/inherit \{[^]*config \{/);
+  assert.doesNotMatch(config,/\*/);
+});
