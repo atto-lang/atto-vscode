@@ -1,11 +1,11 @@
 {
   "Atto function (preview)": {
     "prefix": "atto-fnc",
-    "description": "End-delimited Atto function scaffold (preview; compiler support varies)",
+    "description": "Atto function scaffold (preview; compiler support varies)",
     "body": [
-      "fnc ${1:name}(${2}): ${3:int} as",
+      "fnc ${1:name}(${2}): ${3:int} {",
       "  ${0:return 0;}",
-      "end"
+      "}"
     ]
   },
   "Atto actor (preview)": {

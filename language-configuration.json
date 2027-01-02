@@ -71,7 +71,7 @@
     ]
   ],
   "indentationRules": {
-    "increaseIndentPattern": "\\{[^}]*$|\\b(?:as|do|then|over)\\s*$",
-    "decreaseIndentPattern": "^\\s*(?:\\}|end|fi|done|else|elif|elseif)\\b"
+    "increaseIndentPattern": "\\{[^}]*$|\\b(?:as|do|then|over|else)\\s*$",
+    "decreaseIndentPattern": "^\\s*(?:\\}|(?:end|fi|done|else|elif|elseif)\\b)"
   }
 }
